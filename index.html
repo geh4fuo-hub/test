@@ -1,0 +1,1278 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>tryhackme — Етичні лабораторії</title>
+  <style>
+    :root {
+      --bg: #061016;
+      --panel: #0b1c24;
+      --panel2: #102c35;
+      --line: #23606d;
+      --green: #72ff9d;
+      --cyan: #58e8ff;
+      --yellow: #ffe66d;
+      --red: #ff8181;
+      --muted: #91b1b8;
+      --shadow: 0 0 25px rgba(88, 232, 255, 0.14);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: #e2fcff;
+      font-family: "Courier New", monospace;
+      background:
+        radial-gradient(circle at 15% 5%, rgba(88, 232, 255, 0.12), transparent 28%),
+        radial-gradient(circle at 85% 95%, rgba(114, 255, 157, 0.09), transparent 30%),
+        var(--bg);
+    }
+
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, input:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+
+    .app { max-width: 1420px; margin: auto; padding: 16px; }
+
+    .topbar, .rank-bar, .panel {
+      background: rgba(8, 27, 35, 0.94);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+      border-radius: 12px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+      padding: 15px 18px;
+      margin-bottom: 14px;
+    }
+
+    .logo {
+      margin: 0;
+      color: var(--green);
+      font-size: clamp(1.5rem, 4vw, 2.2rem);
+      text-shadow: 0 0 12px var(--green);
+    }
+
+    .logo span { color: var(--cyan); }
+
+    .subtitle { margin: 4px 0 0; color: var(--muted); font-size: 0.74rem; }
+
+    .top-right { display: flex; align-items: center; gap: 12px; }
+
+    .scorebox {
+      color: var(--yellow);
+      text-align: right;
+      font-size: 0.84rem;
+      line-height: 1.7;
+    }
+
+    .icon-btn {
+      padding: 6px 9px;
+      color: var(--muted);
+      background: #0c2932;
+      border: 1px solid #2d6b76;
+      border-radius: 7px;
+      font-size: 0.75rem;
+    }
+
+    .icon-btn:hover { color: var(--green); border-color: var(--green); }
+
+    .rank-bar {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 9px 12px;
+      padding: 12px 15px;
+      margin-bottom: 14px;
+      font-size: 0.86rem;
+    }
+
+    .rank-name { color: var(--green); }
+    .rank-title { color: var(--cyan); font-weight: bold; }
+
+    .progress {
+      grid-column: 1 / -1;
+      height: 10px;
+      overflow: hidden;
+      border: 1px solid #2a5963;
+      border-radius: 99px;
+      background: #030b0f;
+    }
+
+    .progress div {
+      width: 0;
+      height: 100%;
+      background: linear-gradient(90deg, var(--green), var(--cyan));
+      box-shadow: 0 0 15px var(--cyan);
+      transition: width 0.4s;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 270px minmax(0, 1fr) 285px;
+      gap: 14px;
+    }
+
+    .panel { overflow: hidden; }
+
+    .panel-title {
+      margin: 0;
+      padding: 12px 14px;
+      color: var(--cyan);
+      font-size: 0.9rem;
+      background: rgba(27, 73, 84, 0.35);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .level-list { padding: 8px; }
+
+    .level-btn {
+      width: 100%;
+      padding: 11px 9px;
+      margin-bottom: 6px;
+      text-align: left;
+      color: #d6f2f5;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 8px;
+    }
+
+    .level-btn:hover:not(:disabled), .level-btn.active {
+      background: #123842;
+      border-color: #328091;
+    }
+
+    .level-btn.done { color: var(--green); }
+    .level-btn:disabled { color: #5b7177; cursor: not-allowed; }
+
+    .level-btn small {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 0.7rem;
+    }
+
+    .level-btn small b { color: var(--yellow); font-weight: normal; }
+
+    .mission { padding: 17px; }
+
+    .tag { color: var(--green); font-size: 0.76rem; }
+
+    h2 {
+      margin: 7px 0 9px;
+      color: var(--cyan);
+      font-size: clamp(1.2rem, 3vw, 1.55rem);
+    }
+
+    .mission-text { font: 0.94rem/1.55 Arial, sans-serif; color: #c6e1e5; }
+
+    .goal {
+      padding: 11px;
+      border-left: 3px solid var(--green);
+      background: rgba(114, 255, 157, 0.07);
+      color: #e9fff0;
+      font-size: 0.84rem;
+    }
+
+    .steps {
+      margin: 14px 0 0;
+      padding: 13px 15px 13px 31px;
+      color: #d8f0f2;
+      background: rgba(88, 232, 255, 0.06);
+      border: 1px solid #27606c;
+      border-radius: 8px;
+      font: 0.88rem/1.7 Arial, sans-serif;
+    }
+
+    .steps li { transition: color 0.3s, opacity 0.3s; }
+    .steps li.step-done { color: var(--green); opacity: 0.75; text-decoration: line-through; }
+    .steps li.step-done::marker { content: "✓  "; }
+    .steps strong { color: var(--cyan); font-family: "Courier New", monospace; }
+
+    .terminal {
+      margin: 0 17px 16px;
+      overflow: hidden;
+      border: 1px solid #2b6e7b;
+      border-radius: 9px;
+      background: #02090d;
+    }
+
+    .terminal-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 11px;
+      color: var(--muted);
+      background: #102a33;
+      font-size: 0.72rem;
+    }
+
+    #output {
+      height: 315px;
+      overflow-y: auto;
+      padding: 12px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: #c8edf1;
+      font-size: 0.84rem;
+      line-height: 1.55;
+    }
+
+    .line-command { color: var(--green); }
+    .line-success { color: var(--green); }
+    .line-info { color: var(--cyan); }
+    .line-warn { color: var(--yellow); }
+    .line-error { color: var(--red); }
+    .line-dim { color: var(--muted); }
+
+    .line-flag {
+      display: inline-block;
+      padding: 1px 6px;
+      color: #04140b;
+      background: var(--green);
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .line-flag:hover { box-shadow: 0 0 12px var(--green); }
+
+    .command-row {
+      display: flex;
+      align-items: center;
+      padding: 9px 11px;
+      color: var(--green);
+      border-top: 1px solid #1b4752;
+    }
+
+    .prompt { white-space: nowrap; }
+
+    #commandInput {
+      flex: 1;
+      min-width: 0;
+      padding-left: 7px;
+      color: var(--green);
+      background: transparent;
+      border: 0;
+      outline: 0;
+      font-size: 0.9rem;
+      caret-color: var(--green);
+    }
+
+    .quick { padding: 0 17px 17px; }
+    .quick p { margin: 0 0 8px; color: var(--muted); font-size: 0.75rem; }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 7px; }
+
+    .chip, .action {
+      padding: 7px 9px;
+      color: var(--cyan);
+      background: #0c2932;
+      border: 1px solid #2d6b76;
+      border-radius: 7px;
+      font-size: 0.75rem;
+      word-break: break-all;
+    }
+
+    .chip:hover, .action:hover:not(:disabled) { color: var(--green); border-color: var(--green); }
+    .action:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .side-content { padding: 13px; }
+
+    .hint-box {
+      min-height: 95px;
+      color: #c7e0e4;
+      font: 0.85rem/1.5 Arial, sans-serif;
+    }
+
+    .hint-box p { margin: 0 0 8px; }
+
+    .action { width: 100%; margin-top: 10px; color: var(--yellow); }
+
+    .badge-list, .leaderboard { padding: 0; margin: 0; list-style: none; }
+
+    .badge-list li, .leaderboard li {
+      padding: 9px 2px;
+      color: var(--muted);
+      border-bottom: 1px solid rgba(50, 111, 123, 0.45);
+      font-size: 0.8rem;
+    }
+
+    .badge-list .earned { color: var(--green); }
+    .leaderboard strong { float: right; color: var(--cyan); }
+    .leaderboard .you { color: var(--yellow); }
+
+    .lesson {
+      display: none;
+      margin: 0 17px 17px;
+      padding: 14px;
+      color: #d9f5e3;
+      background: rgba(114, 255, 157, 0.08);
+      border: 1px solid #4d8067;
+      border-radius: 8px;
+      font: 0.9rem/1.5 Arial, sans-serif;
+      animation: pop 0.35s ease-out;
+    }
+
+    .lesson.show { display: block; }
+    .lesson h3 { margin: 0 0 8px; color: var(--green); font-family: "Courier New", monospace; }
+
+    .next-btn {
+      padding: 10px 14px;
+      margin-top: 4px;
+      color: var(--green);
+      background: #103a2b;
+      border: 1px solid var(--green);
+      border-radius: 8px;
+      font-weight: bold;
+    }
+
+    .next-btn:hover { box-shadow: 0 0 14px rgba(114, 255, 157, 0.4); }
+
+    @keyframes pop {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: none; }
+    }
+
+    .ethics {
+      margin-top: 14px;
+      padding: 12px;
+      color: #f8e7a8;
+      background: rgba(255, 230, 109, 0.06);
+      border: 1px solid #765f32;
+      border-radius: 10px;
+      font: 0.79rem/1.45 Arial, sans-serif;
+    }
+
+    .modal {
+      position: fixed;
+      z-index: 10;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: rgba(0, 7, 10, 0.88);
+    }
+
+    .modal.hidden { display: none; }
+
+    .modal-card {
+      max-width: 660px;
+      padding: 24px;
+      background: #091c23;
+      border: 1px solid var(--cyan);
+      border-radius: 14px;
+      box-shadow: 0 0 35px rgba(88, 232, 255, 0.22);
+    }
+
+    .modal-card p, .modal-card li { color: #d7edf0; font: 0.95rem/1.55 Arial, sans-serif; }
+
+    .accept {
+      width: 100%;
+      padding: 12px;
+      margin-top: 12px;
+      color: var(--green);
+      background: #103a2b;
+      border: 1px solid var(--green);
+      border-radius: 8px;
+      font-weight: bold;
+    }
+
+    .toast {
+      position: fixed;
+      z-index: 20;
+      left: 50%;
+      bottom: 22px;
+      padding: 11px 16px;
+      color: #04140b;
+      background: var(--green);
+      border-radius: 9px;
+      box-shadow: 0 0 25px rgba(114, 255, 157, 0.45);
+      font-weight: bold;
+      transform: translate(-50%, 150%);
+      transition: transform 0.3s;
+      pointer-events: none;
+    }
+
+    .toast.show { transform: translate(-50%, 0); }
+
+    @media (max-width: 1080px) {
+      .layout { grid-template-columns: 245px minmax(0, 1fr); }
+      .right-column {
+        display: grid;
+        grid-column: 1 / -1;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+      }
+      .ethics { grid-column: 1 / -1; margin-top: 0; }
+    }
+
+    @media (max-width: 700px) {
+      .app { padding: 10px; }
+      .layout, .right-column { display: block; }
+      .panel { margin-bottom: 12px; }
+      .topbar { align-items: flex-start; flex-wrap: wrap; }
+      .scorebox { font-size: 0.7rem; }
+      #output { height: 275px; }
+      .terminal-head { font-size: 0.62rem; }
+      .prompt { font-size: 0.75rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="modal" id="ethicsModal" role="dialog" aria-modal="true" aria-labelledby="ethicsTitle">
+    <div class="modal-card">
+      <div class="tag">ПЕРЕД ПОЧАТКОМ</div>
+      <h2 id="ethicsTitle">Кодекс етичного хакера</h2>
+      <p>Це навчальна гра про кіберзахист. Усі машини, сайти, профілі та дані тут вигадані.</p>
+      <ul>
+        <li>Перевіряти можна лише системи, на які є дозвіл.</li>
+        <li>Усі команди працюють тільки всередині цієї гри.</li>
+        <li>Мета навчання — знайти проблему та захистити систему.</li>
+        <li>GeoOSINT-рівень використовує лише вигадані профілі та місця.</li>
+      </ul>
+      <button class="accept" id="acceptEthics">Я розумію правила та починаю</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <main class="app">
+    <header class="topbar">
+      <div>
+        <h1 class="logo">try<span>hack</span>me</h1>
+        <p class="subtitle">[ ЕТИЧНІ ВІРТУАЛЬНІ ЛАБОРАТОРІЇ · ЛИШЕ З ДОЗВОЛОМ ]</p>
+      </div>
+      <div class="top-right">
+        <div class="scorebox">
+          <div>БАЛИ: <span id="score">0</span></div>
+          <div>ЧАС: <span id="timer">00:00</span></div>
+        </div>
+        <button class="icon-btn" id="soundButton" aria-label="Звук">🔊</button>
+        <button class="icon-btn" id="resetButton" title="Скинути весь прогрес">↺ СКИНУТИ</button>
+      </div>
+    </header>
+
+    <section class="rank-bar">
+      <span class="rank-title">РАНГ: <span class="rank-name" id="rank">Новачок</span></span>
+      <span id="rankText">0 / 6 лабораторій</span>
+      <div class="progress"><div id="progressFill"></div></div>
+    </section>
+
+    <div class="layout">
+      <aside class="panel">
+        <h3 class="panel-title">◈ ЛАБОРАТОРІЇ</h3>
+        <div class="level-list" id="levelList"></div>
+      </aside>
+
+      <section class="panel">
+        <div class="mission">
+          <div class="tag" id="levelTag"></div>
+          <h2 id="missionTitle"></h2>
+          <p class="mission-text" id="missionText"></p>
+          <div class="goal" id="goalText"></div>
+          <ol class="steps" id="stepsList"></ol>
+        </div>
+
+        <div class="terminal">
+          <div class="terminal-head">
+            <span>student@training-lab:~</span>
+            <span>БЕЗПЕЧНА ВІРТУАЛЬНА ПІСОЧНИЦЯ</span>
+          </div>
+          <div id="output" aria-live="polite"></div>
+          <div class="command-row">
+            <label class="prompt" for="commandInput" id="prompt">student@thm:~$</label>
+            <input id="commandInput" autocomplete="off" autocapitalize="off" spellcheck="false"
+              placeholder="Команда… (Tab — автодоповнення, ↑↓ — історія)" />
+          </div>
+        </div>
+
+        <div class="quick">
+          <p>Натисніть кнопку, щоб виконати команду. Клік по зеленому прапорцю в терміналі вставить його в submit.</p>
+          <div class="chips" id="quickCommands"></div>
+        </div>
+
+        <div class="lesson" id="lesson"></div>
+      </section>
+
+      <aside class="right-column">
+        <section class="panel">
+          <h3 class="panel-title">? ПІДКАЗКИ</h3>
+          <div class="side-content">
+            <div class="hint-box" id="hintBox"></div>
+            <button class="action" id="hintButton">ПОКАЗАТИ ПІДКАЗКУ 1/3</button>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h3 class="panel-title">◆ ВІДЗНАКИ</h3>
+          <div class="side-content"><ul class="badge-list" id="badgeList"></ul></div>
+        </section>
+
+        <section class="panel">
+          <h3 class="panel-title">▤ ТАБЛИЦЯ ЛІДЕРІВ</h3>
+          <div class="side-content"><ul class="leaderboard" id="leaderboard"></ul></div>
+        </section>
+
+        <div class="ethics">
+          <strong>⚠ Важливо:</strong> ця гра не сканує справжні сайти, мережі або людей. Усі дані є навчальними та вигаданими.
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script>
+    "use strict";
+
+    // ═════════════ ДАНІ ЛАБОРАТОРІЙ ═════════════
+    // Кожна лабораторія сама обробляє свої команди (handle) і повідомляє,
+    // який крок інструкції виконано (lab.step), щоб підсвічувати прогрес.
+    const levels = [
+      {
+        title: "Перший вхід",
+        topic: "LINUX",
+        text: "Ви підключилися до навчальної машини. У теці захований файл із прапорцем.",
+        goal: "Знайдіть прапорець і введіть: <b>submit THM{...}</b>",
+        steps: [
+          "Натисніть <strong>ls</strong>, щоб побачити файли та теки.",
+          "Натисніть <strong>cd secrets</strong>, щоб зайти до теки secrets.",
+          "Натисніть <strong>cat flag.txt</strong>, щоб прочитати прапорець.",
+          "Клікніть по прапорцю або введіть <strong>submit THM{...}</strong>."
+        ],
+        commands: ["ls", "cd secrets", "cat flag.txt", "pwd", "cd ..", "help", "clear"],
+        hints: [
+          "Команда <b>ls</b> показує список файлів.",
+          "Після <b>ls</b> перейдіть у теку: <b>cd secrets</b>.",
+          "У теці secrets введіть: <b>cat flag.txt</b>."
+        ],
+        flag: "THM{linux_starter}",
+        badge: "🐧 Linux-дослідник",
+        lesson: "Linux-команди допомагають керувати файлами. <b>ls</b> показує вміст, <b>cd</b> змінює теку, <b>pwd</b> показує, де ви є, а <b>cat</b> читає текстовий файл.",
+        handle(cmd, lab, out) {
+          const files = {
+            home: { "notes.txt": "Нагадування: секретні файли лежать у теці secrets/" },
+            secrets: {
+              "flag.txt": "FLAG",
+              "readme.txt": "У реальних системах секрети не зберігають у відкритих текстових файлах!"
+            }
+          };
+
+          if (cmd === "ls" || cmd === "ls -la" || cmd === "ls -l") {
+            out(lab.folder === "home" ? "notes.txt  secrets/" : "flag.txt  readme.txt", "info");
+            lab.step = Math.max(lab.step, 1);
+          } else if (cmd === "pwd") {
+            out(lab.folder === "home" ? "/home/student" : "/home/student/secrets", "info");
+          } else if (cmd === "whoami") {
+            out("student", "info");
+          } else if (cmd === "cd secrets" || cmd === "cd secrets/") {
+            if (lab.folder === "secrets") return out("Ви вже в теці secrets.", "warn");
+            lab.folder = "secrets";
+            out("Ви перейшли до теки ~/secrets", "success");
+            lab.step = Math.max(lab.step, 2);
+          } else if (cmd === "cd .." || cmd === "cd ~" || cmd === "cd") {
+            lab.folder = "home";
+            out("Ви повернулися до домашньої теки ~", "success");
+          } else if (cmd.startsWith("cat ")) {
+            const name = cmd.slice(4).trim();
+            const content = files[lab.folder][name];
+            if (content === "FLAG") {
+              out(this.flag, "flag");
+              lab.step = Math.max(lab.step, 3);
+            } else if (content) {
+              out(content, "dim");
+            } else if (name === "flag.txt") {
+              out("cat: flag.txt: файл не знайдено. Спочатку перейдіть у теку secrets: cd secrets", "error");
+            } else {
+              out(`cat: ${name}: файл не знайдено`, "error");
+            }
+          } else return false;
+          return true;
+        }
+      },
+      {
+        title: "Карта мережі",
+        topic: "МЕРЕЖІ",
+        text: "Віртуальна навчальна машина має кілька мережевих портів. Треба дізнатися, який сервіс відкритий.",
+        goal: "Прочитайте навчальний звіт про порти та знайдіть прапорець.",
+        steps: [
+          "Натисніть <strong>scan training-vm</strong>.",
+          "Знайдіть у звіті рядок зі словом <strong>open</strong>.",
+          "Натисніть <strong>inspect http</strong>, щоб подивитися дані вебсервісу.",
+          "Надішліть знайдений прапорець командою <strong>submit</strong>."
+        ],
+        commands: ["scan training-vm", "inspect http", "inspect ssh", "help", "clear"],
+        hints: [
+          "Почніть із кнопки <b>scan training-vm</b>.",
+          "Відкритий порт у звіті має позначку <b>open</b> — це 80/tcp (http).",
+          "Перевірте вебсервіс командою <b>inspect http</b>."
+        ],
+        flag: "THM{ports_are_doors}",
+        badge: "🌐 Мережевий навігатор",
+        lesson: "Порти — це ніби двері до мережевих сервісів. Захисники стежать, щоб були відкриті лише потрібні порти.",
+        handle(cmd, lab, out) {
+          if (cmd === "scan training-vm") {
+            lab.scanned = true;
+            out("Навчальний звіт сканера для 10.10.10.25:", "info");
+            out("PORT     STATE   SERVICE", "dim");
+            out("22/tcp   closed  ssh", "dim");
+            out("80/tcp   open    http  (навчальний вебсервіс)", "success");
+            out("443/tcp  closed  https", "dim");
+            out("Далі: перевірте HTTP-сервіс командою inspect http", "warn");
+            lab.step = Math.max(lab.step, 2);
+          } else if (cmd.startsWith("scan ")) {
+            out("Сканувати можна лише дозволену навчальну ціль: training-vm", "error");
+          } else if (cmd === "inspect http") {
+            if (!lab.scanned) return out("Спочатку запустіть scan training-vm", "error"), true;
+            out("HTTP/1.1 200 OK", "info");
+            out("Server: Training-Web/1.0", "dim");
+            out("X-Lab-Flag:", "dim");
+            out(this.flag, "flag");
+            lab.step = Math.max(lab.step, 3);
+          } else if (cmd === "inspect ssh" || cmd === "inspect https") {
+            out(lab.scanned ? "Порт закритий — сервіс недоступний." : "Спочатку запустіть scan training-vm", lab.scanned ? "warn" : "error");
+          } else return false;
+          return true;
+        }
+      },
+      {
+        title: "Слабкий пароль",
+        topic: "ВЕБОСНОВИ",
+        text: "Це дозволена симуляція слабкого пароля в навчальному сервісі. Реальні чужі паролі підбирати не можна.",
+        goal: "Перевірте лише навчальний словник, увійдіть у демо-профіль і знайдіть прапорець.",
+        steps: [
+          "Натисніть <strong>dictionary-check demo-service</strong>.",
+          "Запам'ятайте тестовий пароль, який покаже гра.",
+          "Натисніть <strong>login trainee</strong>.",
+          "Натисніть <strong>read dashboard</strong> та надішліть прапорець."
+        ],
+        commands: ["dictionary-check demo-service", "login trainee", "read dashboard", "help", "clear"],
+        hints: [
+          "Це лише вигадана лабораторія. Виконайте <b>dictionary-check demo-service</b>.",
+          "Після перевірки натисніть <b>login trainee</b>.",
+          "Панель відкриється командою <b>read dashboard</b>."
+        ],
+        flag: "THM{unique_passwords_win}",
+        badge: "🍪 Вебзахисник",
+        lesson: "Надійний пароль має бути довгим та унікальним. Для важливих облікових записів корисно вмикати багатофакторний захист.",
+        handle(cmd, lab, out) {
+          if (cmd === "dictionary-check demo-service") {
+            lab.checked = true;
+            out("Перевірка дозволеного навчального словника...", "warn");
+            out("[1/4] admin / admin ........ ✗", "dim");
+            out("[2/4] trainee / 123456 ..... ✗", "dim");
+            out("[3/4] trainee / lemon-lab .. ✓", "success");
+            out("Знайдено тестові дані: trainee / lemon-lab", "success");
+            out("Це вигаданий сервіс. Не перевіряйте чужі реальні облікові записи.", "info");
+            lab.step = Math.max(lab.step, 2);
+          } else if (cmd === "login trainee") {
+            if (!lab.checked) return out("Пароль невідомий. Спочатку: dictionary-check demo-service", "error"), true;
+            lab.loggedIn = true;
+            out("Пароль: lemon-lab", "dim");
+            out("Демо-вхід успішний. Вітаємо, trainee!", "success");
+            out("Cookie: lab_session=training_only; Secure; HttpOnly", "dim");
+            lab.step = Math.max(lab.step, 3);
+          } else if (cmd === "read dashboard") {
+            if (!lab.loggedIn) return out("Спочатку увійдіть: login trainee", "error"), true;
+            out("Cookie Corner — навчальна панель", "info");
+            out("Порада: використовуйте довгі та унікальні паролі.", "dim");
+            out(this.flag, "flag");
+            lab.step = Math.max(lab.step, 3);
+          } else return false;
+          return true;
+        }
+      },
+      {
+        title: "Шифр сигналу",
+        topic: "КРИПТОГРАФІЯ",
+        text: "Аналітик отримав закодоване навчальне повідомлення. Воно використовує Base64.",
+        goal: "Декодуйте рядок Base64 та надішліть прапорець.",
+        steps: [
+          "Натисніть <strong>read intercept.txt</strong>.",
+          "Скопіюйте довгий рядок із термінала.",
+          "Натисніть кнопку <strong>decode base64 ...</strong>.",
+          "Надішліть результат через <strong>submit THM{...}</strong>."
+        ],
+        commands: ["read intercept.txt", "decode base64 VEhNe2VuY29kaW5nX2lzX25vdF9lbmNyeXB0aW9ufQ==", "encode base64 привіт", "help", "clear"],
+        hints: [
+          "Прочитайте файл командою <b>read intercept.txt</b>.",
+          "Рядок у файлі потрібно передати в <b>decode base64</b>.",
+          "Можете просто натиснути готову кнопку з командою нижче."
+        ],
+        flag: "THM{encoding_is_not_encryption}",
+        badge: "🔐 Криптодетектив",
+        lesson: "Base64 — це кодування, а не секретне шифрування. Кодування легко перетворити назад у початковий текст. Спробуйте <b>encode base64</b> з будь-яким словом!",
+        handle(cmd, lab, out, raw) {
+          if (cmd === "read intercept.txt") {
+            out("Перехоплений навчальний рядок:", "info");
+            out("VEhNe2VuY29kaW5nX2lzX25vdF9lbmNyeXB0aW9ufQ==", "warn");
+            lab.step = Math.max(lab.step, 2);
+          } else if (cmd.startsWith("decode base64")) {
+            // Справжнє декодування: Base64 чутливий до регістру, тому беремо raw
+            const data = raw.trim().split(/\s+/).slice(2).join("");
+            if (!data) return out("Використання: decode base64 <рядок>", "warn"), true;
+            const text = fromBase64(data);
+            if (text === null) return out("Рядок не вдалося декодувати. Перевірте, чи він повний і без помилок.", "error"), true;
+            out("Результат декодування:", "success");
+            out(text, text === this.flag ? "flag" : "info");
+            if (text === this.flag) lab.step = Math.max(lab.step, 3);
+          } else if (cmd.startsWith("encode base64")) {
+            const text = raw.trim().split(/\s+/).slice(2).join(" ");
+            if (!text) return out("Використання: encode base64 <текст>", "warn"), true;
+            out(toBase64(text), "info");
+          } else return false;
+          return true;
+        }
+      },
+      {
+        title: "GeoOSINT: Поштова листівка",
+        topic: "GEOOSINT",
+        text: "Ви досліджуєте лише вигаданий профіль NPC Ava North. Потрібно зібрати відкриті підказки та визначити назву вигаданого міста.",
+        goal: "Знайдіть назву вигаданого міста в профілі NPC і введіть її в навчальній команді.",
+        steps: [
+          "Натисніть <strong>profile ava</strong>, щоб подивитися публічний профіль NPC.",
+          "Натисніть <strong>read postcard</strong>, щоб прочитати текст листівки.",
+          "Зверніть увагу на назву вигаданого міста.",
+          "Введіть <strong>locate &lt;місто&gt;</strong>, а потім надішліть прапорець."
+        ],
+        commands: ["profile ava", "read postcard", "help", "clear"],
+        hints: [
+          "У цій лабораторії немає справжніх людей, адрес або координат.",
+          "Спочатку відкрийте вигаданий профіль: <b>profile ava</b>, потім <b>read postcard</b>.",
+          "На листівці є назва міста: <b>Neonharbor</b>. Введіть <b>locate neonharbor</b>."
+        ],
+        flag: "THM{fictional_osint_only}",
+        badge: "🗺️ GeoOSINT-аналітик",
+        lesson: "OSINT — це робота з відкритими даними. Етичний фахівець перевіряє джерела, поважає приватність і не збирає зайві дані про реальних людей.",
+        handle(cmd, lab, out) {
+          if (cmd === "profile ava") {
+            lab.geoProfile = true;
+            out("ПУБЛІЧНИЙ ВИГАДАНИЙ ПРОФІЛЬ NPC", "info");
+            out("Ім'я: Ava North", "dim");
+            out("Біо: Люблю неонові вивіски, дощ і старі листівки.", "dim");
+            out("Останній допис: Знайшла цікаву листівку в архіві.", "success");
+            out("Далі: прочитайте листівку командою read postcard", "warn");
+            lab.step = Math.max(lab.step, 1);
+          } else if (cmd === "read postcard") {
+            if (!lab.geoProfile) return out("Спочатку відкрийте профіль: profile ava", "error"), true;
+            lab.postcard = true;
+            out("Листівка від Ava:", "info");
+            out("\"Привіт із Neonharbor! Тут світяться маяки та нічні трамваї.\"", "success");
+            out("Це вигадане місто для безпечного навчання.", "dim");
+            lab.step = Math.max(lab.step, 3);
+          } else if (cmd.startsWith("locate")) {
+            const place = cmd.slice(6).trim();
+            if (!place) return out("Використання: locate <назва міста>", "warn"), true;
+            if (!lab.postcard) return out("Немає доказів. Спершу зберіть підказки: profile ava → read postcard", "error"), true;
+            if (place !== "neonharbor") return out("Такого вигаданого міста немає в підказках. Прочитайте листівку ще раз.", "error"), true;
+            out("Місце знайдено: Neonharbor (вигадане навчальне місто).", "success");
+            out(this.flag, "flag");
+            lab.step = Math.max(lab.step, 3);
+          } else return false;
+          return true;
+        }
+      },
+      {
+        title: "Синя команда",
+        topic: "ЗАХИСТ",
+        text: "У навчальній мережі є непотрібний сервіс на порту 8080. Ваше завдання — закрити його правилом віртуального файрвола.",
+        goal: "Закрийте зайвий порт, перевірте захист та знайдіть прапорець.",
+        steps: [
+          "Натисніть <strong>audit firewall</strong>, щоб прочитати звіт.",
+          "Знайдіть непотрібний порт 8080.",
+          "Натисніть <strong>firewall close 8080</strong>.",
+          "Натисніть <strong>verify firewall</strong> і надішліть прапорець."
+        ],
+        commands: ["audit firewall", "firewall close 8080", "verify firewall", "help", "clear"],
+        hints: [
+          "Спершу перегляньте звіт: <b>audit firewall</b>.",
+          "У звіті зайвим є порт <b>8080</b>. Порт 80 потрібен — його не чіпайте!",
+          "Закрийте його командою <b>firewall close 8080</b>, потім виконайте <b>verify firewall</b>."
+        ],
+        flag: "THM{defense_first}",
+        badge: "🛡️ Синій захисник",
+        lesson: "Blue Team захищає системи: закриває непотрібні сервіси, перевіряє налаштування та зменшує ризики — і не ламає те, що потрібне користувачам.",
+        handle(cmd, lab, out) {
+          if (cmd === "audit firewall") {
+            lab.audited = true;
+            out("Звіт захисту навчальної VM:", "info");
+            out("✓ 80/tcp: відкритий для навчального сайту", "success");
+            out("! 8080/tcp: відкритий, але сервіс не використовується", "warn");
+            out("Порада: закрийте 8080/tcp правилом файрвола.", "dim");
+            lab.step = Math.max(lab.step, 2);
+          } else if (cmd === "firewall close 80") {
+            lab.brokeSite = true;
+            out("Правило застосовано: DENY inbound tcp/80", "warn");
+            out("⚠ Навчальний сайт став недоступним для користувачів! Відкрийте його: firewall open 80", "error");
+          } else if (cmd === "firewall open 80") {
+            lab.brokeSite = false;
+            out("Правило видалено: tcp/80 знову доступний.", "success");
+          } else if (cmd === "firewall close 8080") {
+            lab.firewallClosed = true;
+            out("Правило застосовано: DENY inbound tcp/8080", "success");
+            out("Зміну збережено в навчальному журналі.", "dim");
+            lab.step = Math.max(lab.step, 3);
+          } else if (cmd.startsWith("firewall close ")) {
+            out("Цей порт і так закритий. Перевірте звіт: audit firewall", "warn");
+          } else if (cmd === "verify firewall") {
+            if (lab.brokeSite) return out("Перевірку провалено: 80/tcp заблоковано, сайт не працює. firewall open 80", "error"), true;
+            if (!lab.firewallClosed) return out("Порт 8080 ще відкритий. Спочатку виконайте firewall close 8080", "error"), true;
+            out("Перевірку завершено:", "info");
+            out("80/tcp: доступний за призначенням", "success");
+            out("8080/tcp: заблокований ✓", "success");
+            out(this.flag, "flag");
+            lab.step = Math.max(lab.step, 4);
+          } else return false;
+          return true;
+        }
+      }
+    ];
+
+    const LEADERS = [["NeonFox", 760], ["ByteBee", 690], ["SafeCoder", 610]];
+    const TIME_BONUS_SECONDS = 80;
+
+    // ═════════════ ДОПОМІЖНІ ФУНКЦІЇ ═════════════
+    const $ = id => document.getElementById(id);
+    const output = $("output");
+    const input = $("commandInput");
+
+    function fromBase64(str) {
+      try {
+        const bytes = Uint8Array.from(atob(str), c => c.charCodeAt(0));
+        return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+      } catch {
+        return null;
+      }
+    }
+
+    function toBase64(text) {
+      const bytes = new TextEncoder().encode(text);
+      return btoa(String.fromCharCode(...bytes));
+    }
+
+    function formatTime(seconds) {
+      return String(Math.floor(seconds / 60)).padStart(2, "0") + ":" + String(seconds % 60).padStart(2, "0");
+    }
+
+    // ═════════════ ЗБЕРЕЖЕННЯ ═════════════
+    const storageKey = "tryhackme-uk-geoosint-v2";
+    const defaultState = () => ({
+      accepted: false,
+      completed: [],
+      score: 0,
+      current: 0,
+      hintsUsed: {},
+      rewards: {},
+      times: {},
+      sound: true,
+      levelStart: Date.now()
+    });
+
+    function load() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(storageKey));
+        return saved && typeof saved === "object" ? { ...defaultState(), ...saved } : defaultState();
+      } catch {
+        return defaultState(); // пошкоджені дані або приватний режим
+      }
+    }
+
+    function save() {
+      try { localStorage.setItem(storageKey, JSON.stringify(state)); } catch { /* ігноруємо */ }
+    }
+
+    let state = load();
+    let lab = {};
+    let history = [];
+    let historyIndex = -1;
+
+    // ═════════════ ЗВУК (один спільний AudioContext) ═════════════
+    let audio = null;
+    function tone(freq = 700, duration = 0.035, volume = 0.02) {
+      if (!state.sound) return;
+      try {
+        audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+        if (audio.state === "suspended") audio.resume();
+        const oscillator = audio.createOscillator();
+        const gain = audio.createGain();
+        oscillator.frequency.value = freq;
+        gain.gain.setValueAtTime(volume, audio.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + duration);
+        oscillator.connect(gain).connect(audio.destination);
+        oscillator.start();
+        oscillator.stop(audio.currentTime + duration);
+      } catch { /* звук не підтримується */ }
+    }
+
+    const sounds = {
+      key: () => tone(700, 0.035, 0.02),
+      error: () => tone(180, 0.15, 0.03),
+      success: () => [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => tone(f, 0.12, 0.04), i * 90))
+    };
+
+    // ═════════════ ТЕРМІНАЛ ═════════════
+    function print(text, type = "") {
+      const line = document.createElement("div");
+
+      if (type === "flag") {
+        const flag = document.createElement("span");
+        flag.className = "line-flag";
+        flag.textContent = text;
+        flag.title = "Клікніть, щоб вставити в submit";
+        flag.addEventListener("click", () => {
+          input.value = "submit " + text;
+          input.focus();
+        });
+        line.appendChild(flag);
+      } else {
+        line.className = type ? "line-" + type : "";
+        line.textContent = text;
+      }
+
+      output.appendChild(line);
+      output.scrollTop = output.scrollHeight;
+      if (type === "error") sounds.error();
+    }
+
+    function toast(text) {
+      const el = $("toast");
+      el.textContent = text;
+      el.classList.add("show");
+      clearTimeout(toast.timer);
+      toast.timer = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function resetTerminal() {
+      lab = { folder: "home", step: 0 };
+
+      output.innerHTML = "";
+      print("Підключення до навчальної пісочниці встановлено.", "success");
+      print("Прочитайте покрокові інструкції над терміналом.", "info");
+      print("Якщо загубилися, введіть help або скористайтеся підказкою.", "dim");
+
+      state.levelStart = Date.now();
+      save();
+      updatePrompt();
+      renderSteps();
+    }
+
+    function updatePrompt() {
+      $("prompt").textContent = state.current === 0 && lab.folder === "secrets"
+        ? "student@thm:~/secrets$"
+        : "student@thm:~$";
+    }
+
+    // ═════════════ РЕНДЕР ═════════════
+    function currentLevel() {
+      return levels[state.current];
+    }
+
+    function isUnlocked(index) {
+      return index === 0 || state.completed.includes(index - 1);
+    }
+
+    function getRank(completed) {
+      if (completed >= 6) return "Експерт";
+      if (completed >= 5) return "Аналітик";
+      if (completed >= 3) return "Молодший пентестер";
+      if (completed >= 1) return "Учень";
+      return "Новачок";
+    }
+
+    function renderSteps() {
+      const level = currentLevel();
+      const solved = state.completed.includes(state.current);
+      $("stepsList").innerHTML = level.steps
+        .map((step, i) => `<li class="${solved || i < lab.step ? "step-done" : ""}">${step}</li>`)
+        .join("");
+    }
+
+    function renderHints() {
+      const used = state.hintsUsed[state.current] || 0;
+      const hints = currentLevel().hints.slice(0, used);
+
+      $("hintBox").innerHTML = hints.length
+        ? hints.map((h, i) => `<p><strong>Підказка ${i + 1}:</strong> ${h}</p>`).join("")
+        : "Якщо не знаєте, що робити далі, натисніть кнопку. Кожна підказка зменшує нагороду за рівень на 30 балів.";
+
+      $("hintButton").disabled = used >= 3;
+      $("hintButton").textContent = used >= 3 ? "УСІ ПІДКАЗКИ ПОКАЗАНО" : `ПОКАЗАТИ ПІДКАЗКУ ${used + 1}/3 (−30)`;
+    }
+
+    function render() {
+      const level = currentLevel();
+      const count = state.completed.length;
+
+      $("levelTag").textContent = `РІВЕНЬ ${state.current + 1} · ${level.topic}`;
+      $("missionTitle").textContent = level.title;
+      $("missionText").textContent = level.text;
+      $("goalText").innerHTML = level.goal;
+      renderSteps();
+
+      $("score").textContent = state.score;
+      $("rank").textContent = getRank(count);
+      $("rankText").textContent = `${count} / ${levels.length} лабораторій`;
+      $("progressFill").style.width = (count / levels.length) * 100 + "%";
+      $("soundButton").textContent = state.sound ? "🔊" : "🔇";
+
+      $("levelList").innerHTML = levels.map((item, index) => {
+        const done = state.completed.includes(index);
+        const unlocked = isUnlocked(index);
+        const info = done ? `<b>+${state.rewards[index] ?? "?"} · ${formatTime(state.times[index] ?? 0)}</b>` : "";
+
+        return `
+          <button class="level-btn ${index === state.current ? "active" : ""} ${done ? "done" : ""}"
+            data-level="${index}" ${unlocked ? "" : "disabled"}>
+            ${done ? "✓" : unlocked ? "◈" : "🔒"} ${index + 1}. ${item.title}
+            <small><span>${item.topic}</span>${info}</small>
+          </button>`;
+      }).join("");
+
+      $("quickCommands").innerHTML = level.commands
+        .map(command => `<button class="chip" data-command="${command}">${command}</button>`)
+        .join("");
+
+      $("badgeList").innerHTML = levels.map((item, index) => `
+        <li class="${state.completed.includes(index) ? "earned" : ""}">
+          ${state.completed.includes(index) ? "✓" : "○"} ${item.badge}
+        </li>`).join("");
+
+      const board = [...LEADERS, ["Ви", state.score, true]].sort((a, b) => b[1] - a[1]);
+      $("leaderboard").innerHTML = board.map(([name, points, you], i) =>
+        `<li class="${you ? "you" : ""}">${i + 1}. ${name} <strong>${points}</strong></li>`
+      ).join("");
+
+      renderHints();
+      updateTimer();
+    }
+
+    function openLevel(index) {
+      if (!isUnlocked(index)) return;
+      state.current = index;
+      save();
+      $("lesson").classList.remove("show");
+      resetTerminal();
+      render();
+      input.focus();
+    }
+
+    // ═════════════ ЛОГІКА ГРИ ═════════════
+    function showHint() {
+      const used = state.hintsUsed[state.current] || 0;
+      if (used >= 3) return;
+      state.hintsUsed[state.current] = used + 1;
+      save();
+      renderHints();
+    }
+
+    function showHelp() {
+      print("Доступні команди для цього рівня:", "info");
+      currentLevel().commands.forEach(command => print("  " + command, "dim"));
+      print("  submit THM{...}   — надіслати прапорець", "dim");
+      print("  hint              — показати підказку", "dim");
+      print("  history           — історія команд", "dim");
+    }
+
+    function completeLevel() {
+      const index = state.current;
+
+      if (state.completed.includes(index)) {
+        print("Цей прапорець уже було прийнято. Повторне проходження балів не дає.", "info");
+        return;
+      }
+
+      const hints = state.hintsUsed[index] || 0;
+      const seconds = Math.floor((Date.now() - state.levelStart) / 1000);
+      const timeBonus = Math.max(0, TIME_BONUS_SECONDS - seconds);
+      const reward = Math.max(35, 150 - hints * 30 + timeBonus);
+
+      state.completed.push(index);
+      state.score += reward;
+      state.rewards[index] = reward;
+      state.times[index] = seconds;
+      save();
+
+      lab.step = levels[index].steps.length;
+      sounds.success();
+      print(`✓ Прапорець прийнято! +${reward} балів (база 150, підказки −${hints * 30}, бонус за час +${timeBonus}).`, "success");
+      toast(`${levels[index].badge} — відзнаку отримано!`);
+
+      const nextIndex = index + 1;
+      const isLast = nextIndex >= levels.length;
+      $("lesson").innerHTML = `
+        <h3>✓ Лабораторію пройдено</h3>
+        <p>${levels[index].lesson}</p>
+        <p><strong>Нагорода:</strong> ${reward} балів · <strong>Час:</strong> ${formatTime(seconds)}</p>
+        <p>${isLast ? "🎉 Вітаємо! Ви завершили всі лабораторії та отримали ранг Експерт." : "Наступна лабораторія тепер відкрита."}</p>
+        ${isLast ? "" : `<button class="next-btn" data-next="${nextIndex}">НАСТУПНА ЛАБОРАТОРІЯ →</button>`}
+      `;
+      $("lesson").classList.add("show");
+      render();
+    }
+
+    function runCommand(rawInput = input.value) {
+      const raw = rawInput.trim();
+      input.value = "";
+      if (!raw) return;
+
+      sounds.key();
+      print("student@thm:~$ " + raw, "command");
+      if (history[history.length - 1] !== raw) history.push(raw);
+      historyIndex = history.length;
+
+      const command = raw.toLowerCase().replace(/\s+/g, " ");
+
+      if (command === "clear") { output.innerHTML = ""; return; }
+      if (command === "help") { showHelp(); return; }
+      if (command === "hint") {
+        const used = state.hintsUsed[state.current] || 0;
+        if (used >= 3) print("Усі підказки вже показано (праворуч).", "info");
+        else { showHint(); print("Підказка: " + currentLevel().hints[used].replace(/<[^>]+>/g, ""), "warn"); }
+        return;
+      }
+      if (command === "history") {
+        history.forEach((item, i) => print(`  ${i + 1}  ${item}`, "dim"));
+        return;
+      }
+
+      if (command === "submit" || command.startsWith("submit ")) {
+        const answer = raw.slice(6).trim();
+        if (!answer) print("Використання: submit THM{...}", "warn");
+        else if (answer === currentLevel().flag) completeLevel();
+        else if (answer.toLowerCase() === currentLevel().flag.toLowerCase()) print("Майже! Прапорці чутливі до регістру — перевірте великі літери THM.", "error");
+        else print("Прапорець не прийнято. Перевірте формат: THM{...}", "error");
+        return;
+      }
+
+      const handled = currentLevel().handle(command, lab, print, raw);
+      if (!handled) {
+        print(`Команда «${raw}» недоступна в цій лабораторії. Введіть help або натисніть кнопку команди.`, "error");
+      }
+
+      updatePrompt();
+      renderSteps();
+    }
+
+    function autocomplete() {
+      const value = input.value.toLowerCase();
+      if (!value) return;
+      const options = [...currentLevel().commands, "submit ", "hint", "history"]
+        .filter(c => c.toLowerCase().startsWith(value));
+
+      if (options.length === 1) {
+        input.value = options[0];
+      } else if (options.length > 1) {
+        print("Варіанти: " + options.join("   "), "dim");
+      }
+    }
+
+    function updateTimer() {
+      const solved = state.completed.includes(state.current);
+      const seconds = solved
+        ? state.times[state.current] ?? 0
+        : Math.floor((Date.now() - state.levelStart) / 1000);
+      $("timer").textContent = formatTime(seconds) + (solved ? " ✓" : "");
+    }
+
+    // ═════════════ ПОДІЇ (делегування — без повторних обробників) ═════════════
+    $("acceptEthics").addEventListener("click", () => {
+      state.accepted = true;
+      state.levelStart = Date.now();
+      save();
+      $("ethicsModal").classList.add("hidden");
+      input.focus();
+    });
+
+    $("levelList").addEventListener("click", event => {
+      const button = event.target.closest(".level-btn");
+      if (button && !button.disabled) openLevel(Number(button.dataset.level));
+    });
+
+    $("quickCommands").addEventListener("click", event => {
+      const chip = event.target.closest(".chip");
+      if (chip) {
+        runCommand(chip.dataset.command);
+        input.focus();
+      }
+    });
+
+    $("lesson").addEventListener("click", event => {
+      const next = event.target.closest("[data-next]");
+      if (next) openLevel(Number(next.dataset.next));
+    });
+
+    $("hintButton").addEventListener("click", showHint);
+
+    $("soundButton").addEventListener("click", () => {
+      state.sound = !state.sound;
+      save();
+      render();
+    });
+
+    $("resetButton").addEventListener("click", () => {
+      if (!confirm("Скинути всі бали, відзнаки та прогрес?")) return;
+      state = { ...defaultState(), accepted: true, sound: state.sound };
+      save();
+      history = [];
+      $("lesson").classList.remove("show");
+      resetTerminal();
+      render();
+      toast("Прогрес скинуто");
+    });
+
+    output.addEventListener("click", () => {
+      if (!window.getSelection().toString()) input.focus();
+    });
+
+    input.addEventListener("keydown", event => {
+      if (event.key === "Enter") {
+        runCommand();
+      } else if (event.key === "Tab") {
+        event.preventDefault();
+        autocomplete();
+      } else if (event.key === "l" && event.ctrlKey) {
+        event.preventDefault();
+        output.innerHTML = "";
+      } else if (event.key === "ArrowUp") {
+        event.preventDefault();
+        if (history.length) {
+          historyIndex = Math.max(0, historyIndex - 1);
+          input.value = history[historyIndex];
+        }
+      } else if (event.key === "ArrowDown") {
+        event.preventDefault();
+        if (history.length) {
+          historyIndex = Math.min(history.length, historyIndex + 1);
+          input.value = history[historyIndex] || "";
+        }
+      }
+    });
+
+    // ═════════════ СТАРТ ═════════════
+    if (!levels[state.current] || !isUnlocked(state.current)) {
+      state.current = 0;
+    }
+
+    if (state.accepted) {
+      $("ethicsModal").classList.add("hidden");
+    } else {
+      $("acceptEthics").focus();
+    }
+
+    resetTerminal();
+    render();
+    setInterval(updateTimer, 1000);
+  </script>
+</body>
+</html>
